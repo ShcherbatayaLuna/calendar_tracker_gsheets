@@ -1,25 +1,22 @@
 function insertStatusCheckboxes() {
-  const ss = SpreadsheetApp.getActive();
-  const sheet = ss.getSheetByName('Calendar');
+  const sheet = SpreadsheetApp.getActive().getSheetByName('Calendar');
   if (!sheet) return;
 
-  const startRow = 6;
-  const numRows = 10; // рядки 6–15
-  const abRange = sheet.getRange(startRow, 28, numRows, 2); // AB6:AC15
-  const adRange = sheet.getRange(startRow, 30, numRows, 1); // AD6:AD15
+  const abValues = withRetry(() => sheet.getRange('AB6:AC15').getValues());
+  const adRange = sheet.getRange('AD6:AD15');
 
-  const abValues = abRange.getValues();
+  const checkbox = SpreadsheetApp.newDataValidation().requireCheckbox().build();
+  const rules = [];
+  const values = [];
 
-  for (let i = 0; i < numRows; i++) {
-    const adCell = adRange.getCell(i + 1, 1);
-    const hasData = abValues[i][0] || abValues[i][1]; // AB або AC не порожні
-
-    if (hasData) {
-      adCell.insertCheckboxes();
-      adCell.setValue(false); // встановити чекбокс пустим
-    } else {
-      adCell.clearContent();
-      adCell.removeCheckboxes();
-    }
+  for (const [ab, ac] of abValues) {
+    const hasData = Boolean(ab || ac); // AB або AC не порожні
+    rules.push([hasData ? checkbox : null]); // null = прибрати чекбокс
+    values.push([hasData ? false : '']);     // пустий чекбокс або порожня клітинка
   }
+
+  withRetry(() => {
+    adRange.setDataValidations(rules);
+    adRange.setValues(values);
+  });
 }
