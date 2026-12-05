@@ -10,9 +10,9 @@ function insertStatusCheckboxes() {
   const values = [];
 
   for (const [ab, ac] of abValues) {
-    const hasData = Boolean(ab || ac); // AB або AC не порожні
-    rules.push([hasData ? checkbox : null]); // null = прибрати чекбокс
-    values.push([hasData ? false : '']);     // пустий чекбокс або порожня клітинка
+    const hasData = Boolean(ab || ac);
+    rules.push([hasData ? checkbox : null]);
+    values.push([hasData ? false : '']);
   }
 
   withRetry(() => {
